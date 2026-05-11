@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'matchmaking_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../chat/presentation/pages/chat_list_page.dart';
+import 'create_match_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -15,7 +17,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _pages = [
     const MatchmakingPage(),
-    const Center(child: Text('Chats (Próximamente)', style: TextStyle(color: Colors.white))),
+    const ChatListPage(),
     const Center(child: Text('Equipo (Próximamente)', style: TextStyle(color: Colors.white))),
     const ProfilePage(),
   ];
@@ -24,6 +26,18 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_selectedIndex],
+      floatingActionButton: _selectedIndex == 0 
+        ? FloatingActionButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CreateMatchPage()),
+              );
+            },
+            backgroundColor: AppColors.primary,
+            child: const Icon(Icons.add, color: Colors.white),
+          )
+        : null,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {

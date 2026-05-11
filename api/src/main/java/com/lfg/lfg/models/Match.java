@@ -1,0 +1,27 @@
+package com.lfg.lfg.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(collection = "matches")
+public class Match {
+    @Id
+    private String id;
+    private String creatorId;
+    private String game;
+    private String description;
+    private List<String> tags; // e.g., ["CHILL", "MIC ON", "PLATINUM"]
+    private int currentPlayers;
+    private int maxPlayers;
+    private boolean active;
+}

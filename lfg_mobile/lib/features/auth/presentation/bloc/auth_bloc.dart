@@ -1,0 +1,50 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/models/user_model.dart';
+import '../../data/repositories/auth_repository.dart';
+
+// --- Events ---
+abstract class AuthEvent {}
+
+class LoginRequested extends AuthEvent {
+  final String email;
+  final String password;
+  LoginRequested(this.email, this.password);
+}
+
+class LogoutRequested extends AuthEvent {}
+
+// --- States ---
+abstract class AuthState {}
+
+class AuthInitial extends AuthState {}
+class AuthLoading extends AuthState {}
+class Authenticated extends AuthState {
+  final UserModel user;
+  Authenticated(this.user);
+}
+class Unauthenticated extends AuthState {}
+class AuthError extends AuthState {
+  final String message;
+  AuthError(this.message);
+}
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final AuthRepository repository;
+
+  AuthBloc(this.repository) : super(AuthInitial()) {
+    on<LoginRequested>((event, emit) async {
+      emit(AuthLoading());
+      try {
+        final data = await repository.login(event.email, event.password);
+        final user = UserModel.fromJson(data);
+        emit(Authenticated(user));
+      } catch (e) {
+        emit(AuthError('Error al iniciar sesión: Credenciales inválidas'));
+      }
+    });
+
+    on<LogoutRequested>((event, emit) {
+      emit(Unauthenticated());
+    });
+  }
+}

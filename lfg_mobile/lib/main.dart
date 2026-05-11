@@ -1,10 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/theme/app_theme.dart';
+import 'core/network/api_client.dart';
 import 'features/auth/presentation/pages/welcome_page.dart';
+import 'features/auth/data/repositories/auth_repository.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/matchmaking/data/repositories/matchmaking_repository.dart';
+import 'features/matchmaking/presentation/bloc/matchmaking_bloc.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const LFGApp());
+  
+  final apiClient = ApiClient();
+  final matchmakingRepository = MatchmakingRepository(apiClient);
+  final authRepository = AuthRepository(apiClient);
+
+  runApp(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: matchmakingRepository),
+        RepositoryProvider.value(value: authRepository),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => AuthBloc(authRepository),
+          ),
+          BlocProvider(
+            create: (context) => MatchmakingBloc(matchmakingRepository)..add(FetchMatchesEvent()),
+          ),
+        ],
+        child: const LFGApp(),
+      ),
+    ),
+  );
 }
 
 class LFGApp extends StatelessWidget {

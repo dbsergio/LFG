@@ -171,7 +171,7 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildAccountItem(IconData icon, String platform, String username, Color color) {
+  Widget _buildAccountItem(dynamic icon, String platform, String username, Color color) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

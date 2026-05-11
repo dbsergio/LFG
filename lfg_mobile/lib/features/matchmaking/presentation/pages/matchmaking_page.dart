@@ -3,6 +3,10 @@ import 'package:animate_do/animate_do.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/matchmaking_bloc.dart';
+import '../../data/models/match_model.dart';
+
 class MatchmakingPage extends StatelessWidget {
   const MatchmakingPage({super.key});
 
@@ -13,7 +17,38 @@ class MatchmakingPage extends StatelessWidget {
         _buildHeader(context),
         _buildCategories(),
         Expanded(
-          child: _buildMatchList(),
+          child: BlocBuilder<MatchmakingBloc, MatchmakingState>(
+            builder: (context, state) {
+              if (state is MatchmakingLoading) {
+                return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              } else if (state is MatchmakingLoaded) {
+                if (state.matches.isEmpty) {
+                  return const Center(
+                    child: Text('No hay partidas activas. ¡Crea la tuya!', 
+                    style: TextStyle(color: AppColors.textSecondary)),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    context.read<MatchmakingBloc>().add(FetchMatchesEvent());
+                  },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(24),
+                    itemCount: state.matches.length,
+                    itemBuilder: (context, index) {
+                      return FadeInUp(
+                        delay: Duration(milliseconds: 50 * index),
+                        child: _MatchCard(match: state.matches[index]),
+                      );
+                    },
+                  ),
+                );
+              } else if (state is MatchmakingError) {
+                return Center(child: Text('Error: ${state.message}', style: const TextStyle(color: Colors.red)));
+              }
+              return const SizedBox();
+            },
+          ),
         ),
       ],
     );
@@ -38,13 +73,9 @@ class MatchmakingPage extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.notifications_outlined, color: Colors.white),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.white),
+            onPressed: () => context.read<MatchmakingBloc>().add(FetchMatchesEvent()),
           ),
         ],
       ),
@@ -52,7 +83,7 @@ class MatchmakingPage extends StatelessWidget {
   }
 
   Widget _buildCategories() {
-    final games = ['Valorant', 'League of Legends', 'Helldivers 2', 'Warzone'];
+    final games = ['Todo', 'Valorant', 'League of Legends', 'Helldivers 2', 'Warzone'];
     return SizedBox(
       height: 50,
       child: ListView.builder(
@@ -60,19 +91,25 @@ class MatchmakingPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: games.length,
         itemBuilder: (context, index) {
-          return Container(
-            margin: const EdgeInsets.only(right: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: index == 0 ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: Center(
-              child: Text(
-                games[index],
-                style: TextStyle(
-                  color: index == 0 ? Colors.white : AppColors.textSecondary,
-                  fontWeight: FontWeight.bold,
+          return InkWell(
+            onTap: () {
+              final game = games[index] == 'Todo' ? null : games[index];
+              context.read<MatchmakingBloc>().add(FetchMatchesEvent(game: game));
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: index == 0 ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: Center(
+                child: Text(
+                  games[index],
+                  style: TextStyle(
+                    color: index == 0 ? Colors.white : AppColors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -81,22 +118,12 @@ class MatchmakingPage extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildMatchList() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(24),
-      itemCount: 5,
-      itemBuilder: (context, index) {
-        return FadeInUp(
-          delay: Duration(milliseconds: 100 * index),
-          child: _MatchCard(),
-        );
-      },
-    );
-  }
 }
 
 class _MatchCard extends StatelessWidget {
+  final MatchModel match;
+  const _MatchCard({required this.match});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -112,23 +139,18 @@ class _MatchCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 20,
-                backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=gamer1'),
+                backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=${match.creatorId}'),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('SlayerPro_99', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Row(
-                      children: [
-                        const Icon(Icons.star, color: Colors.amber, size: 14),
-                        const SizedBox(width: 4),
-                        Text('4.9 Honor', style: TextStyle(color: Colors.amber.shade300, fontSize: 12)),
-                      ],
-                    ),
+                    Text(match.game, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                    Text('Por Usuario ID: ${match.creatorId.substring(0, 5)}...', 
+                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                   ],
                 ),
               ),
@@ -138,28 +160,35 @@ class _MatchCard extends StatelessWidget {
                   color: AppColors.accent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text('CHILL', style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.bold)),
+                child: Text('${match.currentPlayers}/${match.maxPlayers}', 
+                            style: const TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Buscando dúo para Ranked. Soy Healer principal. Abstenerse tóxicos.',
-            style: TextStyle(color: AppColors.textPrimary),
+          Text(
+            match.description,
+            style: const TextStyle(color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  _Tag(label: 'PLATINO', color: Colors.blue),
-                  const SizedBox(width: 8),
-                  _Tag(label: 'MIC ON', color: AppColors.primary),
-                ],
+              Wrap(
+                spacing: 8,
+                children: match.tags.take(2).map((tag) => _Tag(label: tag, color: AppColors.secondary)).toList(),
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  if (match.id != null) {
+                    context.read<MatchmakingBloc>().add(
+                          JoinMatchEvent(match.id!, 'user_456'), // TODO: Usar ID real
+                        );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('¡Te has unido a la partida!')),
+                    );
+                  }
+                },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   minimumSize: Size.zero,
