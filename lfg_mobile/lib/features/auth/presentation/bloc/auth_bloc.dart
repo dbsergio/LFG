@@ -11,6 +11,13 @@ class LoginRequested extends AuthEvent {
   LoginRequested(this.email, this.password);
 }
 
+class SignupRequested extends AuthEvent {
+  final String username;
+  final String email;
+  final String password;
+  SignupRequested(this.username, this.email, this.password);
+}
+
 class LogoutRequested extends AuthEvent {}
 
 // --- States ---
@@ -40,6 +47,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(Authenticated(user));
       } catch (e) {
         emit(AuthError('Error al iniciar sesión: Credenciales inválidas'));
+      }
+    });
+
+    on<SignupRequested>((event, emit) async {
+      emit(AuthLoading());
+      try {
+        final data = await repository.signup(event.username, event.email, event.password);
+        final user = UserModel.fromJson(data);
+        emit(Authenticated(user));
+      } catch (e) {
+        emit(AuthError('Error al registrarse: El email ya podría estar en uso'));
       }
     });
 

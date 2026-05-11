@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../matchmaking/presentation/pages/main_screen.dart';
 import '../bloc/auth_bloc.dart';
+import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -167,6 +168,22 @@ class _LoginPageState extends State<LoginPage> {
                       icon: FontAwesomeIcons.xbox,
                       color: const Color(0xFF107C10),
                       onPressed: () {},
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('¿No tienes cuenta?', style: TextStyle(color: AppColors.textSecondary)),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const SignupPage()),
+                        );
+                      },
+                      child: const Text('Regístrate'),
                     ),
                   ],
                 ),

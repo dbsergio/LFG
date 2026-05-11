@@ -1,41 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          _buildAppBar(context),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildReputationSection(context),
-                  const SizedBox(height: 32),
-                  _buildTagsSection(context),
-                  const SizedBox(height: 32),
-                  _buildLinkedAccountsSection(context),
-                  const SizedBox(height: 32),
-                  _buildRecentGamesSection(context),
-                  const SizedBox(height: 100), // Space for FAB or BottomNav
-                ],
-              ),
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        if (state is Authenticated) {
+          final user = state.user;
+          return Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                _buildAppBar(context, user.username, user.bio),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildReputationSection(context, user.honor),
+                        const SizedBox(height: 32),
+                        _buildTagsSection(context, user.personalityTags),
+                        const SizedBox(height: 32),
+                        _buildLinkedAccountsSection(context, user.socialAccounts),
+                        const SizedBox(height: 32),
+                        _buildRecentGamesSection(context, user.gameRanks),
+                        const SizedBox(height: 100),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
+          );
+        }
+        return const Center(child: Text('Inicia sesión para ver tu perfil', style: TextStyle(color: Colors.white)));
+      },
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, String username, String bio) {
     return SliverAppBar(
       expandedHeight: 300,
       pinned: true,
@@ -44,17 +54,8 @@ class ProfilePage extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // Cover Image / Gradient
-            Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.primaryGradient,
-              ),
-            ),
-            // Glassmorphism effect overlay
-            Container(
-              color: Colors.black.withOpacity(0.3),
-            ),
-            // Profile Info
+            Container(decoration: const BoxDecoration(gradient: AppColors.primaryGradient)),
+            Container(color: Colors.black.withOpacity(0.3)),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -62,45 +63,30 @@ class ProfilePage extends StatelessWidget {
                 FadeInDown(
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const CircleAvatar(
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: CircleAvatar(
                       radius: 50,
-                      backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=slayerpro'),
+                      backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$username'),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 FadeInUp(
-                  child: Text(
-                    'SlayerPro_99',
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
-                  ),
+                  child: Text(username, style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28)),
                 ),
                 FadeInUp(
                   delay: const Duration(milliseconds: 200),
-                  child: const Text(
-                    'Main Healer | Helldivers 2 enthusiast',
-                    style: TextStyle(color: Colors.white70, fontSize: 16),
-                  ),
+                  child: Text(bio, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 16)),
                 ),
               ],
             ),
           ],
         ),
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.settings_outlined, color: Colors.white),
-          onPressed: () {},
-        ),
-      ],
     );
   }
 
-  Widget _buildReputationSection(BuildContext context) {
+  Widget _buildReputationSection(BuildContext context, double honor) {
     return FadeInLeft(
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -112,11 +98,11 @@ class ProfilePage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildStatItem('Honor', '4.9', Icons.star, Colors.amber),
+            _buildStatItem('Honor', honor.toString(), Icons.star, Colors.amber),
             _buildStatSeparator(),
-            _buildStatItem('Partidas', '124', Icons.gamepad_outlined, AppColors.primary),
+            _buildStatItem('Partidas', '0', Icons.gamepad_outlined, AppColors.primary),
             _buildStatSeparator(),
-            _buildStatItem('Votos +', '89', Icons.thumb_up_alt_outlined, AppColors.accent),
+            _buildStatItem('Votos +', '0', Icons.thumb_up_alt_outlined, AppColors.accent),
           ],
         ),
       ),
@@ -135,20 +121,16 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildStatSeparator() {
-    return Container(
-      height: 40,
-      width: 1,
-      color: Colors.white10,
-    );
+    return Container(height: 40, width: 1, color: Colors.white10);
   }
 
-  Widget _buildTagsSection(BuildContext context) {
-    final tags = ['Líder', 'Paciente', 'Micro On', 'Estratega', 'No Tóxico'];
+  Widget _buildTagsSection(BuildContext context, List<String> tags) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Personalidad Gamer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         const SizedBox(height: 16),
+        if (tags.isEmpty) const Text('Sin etiquetas aún', style: TextStyle(color: AppColors.textSecondary)),
         Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -158,32 +140,48 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildLinkedAccountsSection(BuildContext context) {
+  Widget _buildLinkedAccountsSection(BuildContext context, Map<String, String> accounts) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Cuentas Vinculadas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         const SizedBox(height: 16),
-        _buildAccountItem(FontAwesomeIcons.steam, 'Steam', 'slayer_99', const Color(0xFF171a21)),
-        _buildAccountItem(FontAwesomeIcons.discord, 'Discord', 'slayerpro#1234', const Color(0xFF5865F2)),
-        _buildAccountItem(FontAwesomeIcons.playstation, 'PSN', 'SlayerPro_ES', const Color(0xFF003087)),
+        if (accounts.isEmpty) const Text('Sin cuentas vinculadas', style: TextStyle(color: AppColors.textSecondary)),
+        ...accounts.entries.map((e) => _buildAccountItem(_getIconForPlatform(e.key), e.key, e.value, _getColorForPlatform(e.key))),
       ],
     );
+  }
+
+  Object _getIconForPlatform(String platform) {
+    switch (platform.toLowerCase()) {
+      case 'steam': return FontAwesomeIcons.steam;
+      case 'discord': return FontAwesomeIcons.discord;
+      case 'psn': return FontAwesomeIcons.playstation;
+      case 'xbox': return FontAwesomeIcons.xbox;
+      default: return Icons.account_circle_outlined;
+    }
+  }
+
+  Color _getColorForPlatform(String platform) {
+    switch (platform.toLowerCase()) {
+      case 'steam': return const Color(0xFF171a21);
+      case 'discord': return const Color(0xFF5865F2);
+      case 'psn': return const Color(0xFF003087);
+      case 'xbox': return const Color(0xFF107C10);
+      default: return Colors.grey;
+    }
   }
 
   Widget _buildAccountItem(dynamic icon, String platform, String username, Color color) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           FaIcon(icon, color: color, size: 20),
           const SizedBox(width: 16),
-          Text(platform, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+          Text(platform.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
           const Spacer(),
           Text(username, style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(width: 8),
@@ -193,18 +191,14 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildRecentGamesSection(BuildContext context) {
-    final games = [
-      {'name': 'Helldivers 2', 'rank': 'Almirante'},
-      {'name': 'Valorant', 'rank': 'Platino III'},
-      {'name': 'League of Legends', 'rank': 'Oro I'},
-    ];
+  Widget _buildRecentGamesSection(BuildContext context, Map<String, String> games) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Juegos y Rangos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         const SizedBox(height: 16),
-        ...games.map((game) => Container(
+        if (games.isEmpty) const Text('No hay rangos registrados', style: TextStyle(color: AppColors.textSecondary)),
+        ...games.entries.map((e) => Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -215,17 +209,11 @@ class ProfilePage extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(game['name']!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              Text(e.key, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  game['rank']!,
-                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12),
-                ),
+                decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                child: Text(e.value, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
               ),
             ],
           ),
@@ -237,7 +225,6 @@ class ProfilePage extends StatelessWidget {
 
 class _ProfileTag extends StatelessWidget {
   final String label;
-
   const _ProfileTag({required this.label});
 
   @override
@@ -249,10 +236,7 @@ class _ProfileTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold, fontSize: 13),
-      ),
+      child: Text(label, style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.bold, fontSize: 13)),
     );
   }
 }

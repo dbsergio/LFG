@@ -5,6 +5,8 @@ import 'core/network/api_client.dart';
 import 'features/auth/presentation/pages/welcome_page.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/chat/data/repositories/chat_repository.dart';
+import 'features/chat/presentation/bloc/chat_bloc.dart';
 import 'features/matchmaking/data/repositories/matchmaking_repository.dart';
 import 'features/matchmaking/presentation/bloc/matchmaking_bloc.dart';
 
@@ -14,12 +16,14 @@ void main() {
   final apiClient = ApiClient();
   final matchmakingRepository = MatchmakingRepository(apiClient);
   final authRepository = AuthRepository(apiClient);
+  final chatRepository = ChatRepository(apiClient);
 
   runApp(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider.value(value: matchmakingRepository),
         RepositoryProvider.value(value: authRepository),
+        RepositoryProvider.value(value: chatRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -28,6 +32,9 @@ void main() {
           ),
           BlocProvider(
             create: (context) => MatchmakingBloc(matchmakingRepository)..add(FetchMatchesEvent()),
+          ),
+          BlocProvider(
+            create: (context) => ChatBloc(chatRepository),
           ),
         ],
         child: const LFGApp(),

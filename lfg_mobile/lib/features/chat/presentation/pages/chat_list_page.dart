@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../bloc/chat_bloc.dart';
 import 'chat_detail_page.dart';
 
 class ChatListPage extends StatelessWidget {
@@ -8,12 +11,77 @@ class ChatListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Refresh chats when entering the page
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      context.read<ChatBloc>().add(FetchUserChats(authState.user.id));
+    }
+
     return Column(
       children: [
         _buildHeader(context),
         _buildActiveMatches(),
         Expanded(
-          child: _buildChatList(),
+          child: BlocBuilder<ChatBloc, ChatState>(
+            builder: (context, state) {
+              if (state is ChatLoading) {
+                return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              } else if (state is ChatRoomsLoaded) {
+                if (state.rooms.isEmpty) {
+                  return const Center(
+                    child: Text('No tienes chats activos.\n¡Únete a una partida!', 
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textSecondary)),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    if (authState is Authenticated) {
+                      context.read<ChatBloc>().add(FetchUserChats(authState.user.id));
+                    }
+                  },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: state.rooms.length,
+                    itemBuilder: (context, index) {
+                      final room = state.rooms[index];
+                      return FadeInRight(
+                        delay: Duration(milliseconds: 50 * index),
+                        child: ListTile(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ChatDetailPage(roomId: room['id']),
+                              ),
+                            );
+                          },
+                          leading: CircleAvatar(
+                            radius: 25,
+                            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=${room['id']}'),
+                          ),
+                          title: const Text(
+                            'Gamer Partner', // TODO: Get name from participants list
+                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                          subtitle: const Text(
+                            'Toca para ver los mensajes',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: AppColors.textSecondary),
+                          ),
+                          trailing: const Text('Ahora', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              } else if (state is ChatError) {
+                return Center(child: Text('Error: ${state.message}', style: const TextStyle(color: Colors.red)));
+              }
+              return const SizedBox();
+            },
+          ),
         ),
       ],
     );
@@ -44,7 +112,7 @@ class ChatListPage extends StatelessWidget {
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: 5,
+        itemCount: 3,
         itemBuilder: (context, index) {
           return Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -85,57 +153,6 @@ class ChatListPage extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-
-  Widget _buildChatList() {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: 8,
-      itemBuilder: (context, index) {
-        return FadeInRight(
-          delay: Duration(milliseconds: 50 * index),
-          child: ListTile(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ChatDetailPage(username: 'Slayer_Partner')),
-              );
-            },
-            leading: CircleAvatar(
-              radius: 25,
-              backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=chat$index'),
-            ),
-            title: Text(
-              'Gamer_User_$index',
-              style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-            ),
-            subtitle: const Text(
-              '¿Le damos a unas rankeds?',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Text('12:45', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
-                if (index % 3 == 0)
-                  Container(
-                    margin: const EdgeInsets.only(top: 4),
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Text('2', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

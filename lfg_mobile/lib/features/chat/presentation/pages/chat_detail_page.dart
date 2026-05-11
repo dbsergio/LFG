@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../bloc/chat_bloc.dart';
 
-class ChatDetailPage extends StatelessWidget {
-  final String username;
-  const ChatDetailPage({super.key, required this.username});
+class ChatDetailPage extends StatefulWidget {
+  final String roomId;
+  const ChatDetailPage({super.key, required this.roomId});
+
+  @override
+  State<ChatDetailPage> createState() => _ChatDetailPageState();
+}
+
+class _ChatDetailPageState extends State<ChatDetailPage> {
+  final _messageController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ChatBloc>().add(FetchMessages(widget.roomId));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +29,38 @@ class ChatDetailPage extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-            child: _buildMessagesList(),
+            child: BlocBuilder<ChatBloc, ChatState>(
+              builder: (context, state) {
+                if (state is ChatLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is MessagesLoaded) {
+                  if (state.messages.isEmpty) {
+                    return const Center(
+                      child: Text('Di "Hola" para empezar la conversación',
+                      style: TextStyle(color: AppColors.textSecondary)),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    reverse: false,
+                    itemCount: state.messages.length,
+                    itemBuilder: (context, index) {
+                      final msg = state.messages[index];
+                      final authState = context.read<AuthBloc>().state;
+                      final isMe = authState is Authenticated && msg['senderId'] == authState.user.id;
+                      
+                      return _ChatMessageBubble(
+                        text: msg['content'] ?? '',
+                        isMe: isMe,
+                      );
+                    },
+                  );
+                } else if (state is ChatError) {
+                  return Center(child: Text('Error: ${state.message}'));
+                }
+                return const SizedBox();
+              },
+            ),
           ),
           _buildChatInput(context),
         ],
@@ -29,49 +76,22 @@ class ChatDetailPage extends StatelessWidget {
         icon: const Icon(Icons.arrow_back_ios_new, size: 20),
         onPressed: () => Navigator.pop(context),
       ),
-      title: Row(
+      title: const Row(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 18,
             backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=chat1'),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(username, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const Text('Online', style: TextStyle(fontSize: 12, color: AppColors.accent)),
+              Text('Gamer Partner', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Online', style: TextStyle(fontSize: 12, color: AppColors.accent)),
             ],
           ),
         ],
       ),
-      actions: [
-        IconButton(icon: const Icon(Icons.videocam_outlined), onPressed: () {}),
-        IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
-      ],
-    );
-  }
-
-  Widget _buildMessagesList() {
-    final messages = [
-      {'text': '¡Hola! He visto tu anuncio para Helldivers 2', 'isMe': false},
-      {'text': '¡Qué pasa! Sí, sigo buscando equipo para nivel 7+', 'isMe': true},
-      {'text': 'Perfecto, yo suelo jugar de Tanque o apoyo. Tengo micro.', 'isMe': false},
-      {'text': '¡Brutal! Justo nos falta un tanque. ¿Te unes ahora?', 'isMe': true},
-      {'text': 'Dale, pásame el código de amigo o tu Discord.', 'isMe': false},
-    ];
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      reverse: true, // Simulation of a real chat where last messages are at the bottom
-      itemCount: messages.length,
-      itemBuilder: (context, index) {
-        final msg = messages[messages.length - 1 - index];
-        return _ChatMessageBubble(
-          text: msg['text'] as String,
-          isMe: msg['isMe'] as bool,
-        );
-      },
     );
   }
 
@@ -88,17 +108,9 @@ class ChatDetailPage extends StatelessWidget {
       child: SafeArea(
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.add, color: AppColors.primary),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: TextField(
+                controller: _messageController,
                 decoration: InputDecoration(
                   hintText: 'Escribe un mensaje...',
                   hintStyle: const TextStyle(color: AppColors.textSecondary),
@@ -113,13 +125,21 @@ class ChatDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.send, color: Colors.white, size: 20),
+            IconButton(
+              icon: const Icon(Icons.send, color: AppColors.primary),
+              onPressed: () {
+                final authState = context.read<AuthBloc>().state;
+                if (authState is Authenticated && _messageController.text.isNotEmpty) {
+                  context.read<ChatBloc>().add(
+                    SendMessageEvent(
+                      widget.roomId,
+                      authState.user.id,
+                      _messageController.text,
+                    ),
+                  );
+                  _messageController.clear();
+                }
+              },
             ),
           ],
         ),
@@ -153,13 +173,6 @@ class _ChatMessageBubble extends StatelessWidget {
               bottomLeft: Radius.circular(isMe ? 16 : 0),
               bottomRight: Radius.circular(isMe ? 0 : 16),
             ),
-            boxShadow: isMe ? [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              )
-            ] : null,
           ),
           child: Text(
             text,
