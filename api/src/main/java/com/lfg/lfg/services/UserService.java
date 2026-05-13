@@ -15,7 +15,7 @@ public class UserService {
 
     public User save(User user) {
         // Default values for new users
-        if (user.getHonor() == 0) user.setHonor(5.0);
+        if (user.getHonor() == null) user.setHonor(5.0);
         return userRepository.save(user);
     }
 

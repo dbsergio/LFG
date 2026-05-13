@@ -46,7 +46,7 @@ class MatchmakingBloc extends Bloc<MatchmakingEvent, MatchmakingState> {
         final matches = await repository.getActiveMatches(game: event.game);
         emit(MatchmakingLoaded(matches));
       } catch (e) {
-        emit(MatchmakingError(e.toString()));
+        emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 
@@ -55,7 +55,7 @@ class MatchmakingBloc extends Bloc<MatchmakingEvent, MatchmakingState> {
         await repository.createMatch(event.match);
         add(FetchMatchesEvent()); // Refresh list
       } catch (e) {
-        emit(MatchmakingError(e.toString()));
+        emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 
@@ -64,7 +64,7 @@ class MatchmakingBloc extends Bloc<MatchmakingEvent, MatchmakingState> {
         await repository.joinMatch(event.matchId, event.userId);
         add(FetchMatchesEvent()); // Refresh list to show updated player count
       } catch (e) {
-        emit(MatchmakingError(e.toString()));
+        emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
       }
     });
   }

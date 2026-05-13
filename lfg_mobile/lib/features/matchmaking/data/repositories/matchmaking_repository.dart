@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/match_model.dart';
 
@@ -19,8 +20,13 @@ class MatchmakingRepository {
             .toList();
       }
       return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception('No autorizado. Por favor, inicia sesión de nuevo.');
+      }
+      throw Exception('Error al cargar partidas');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 
@@ -34,9 +40,11 @@ class MatchmakingRepository {
       if (response.statusCode == 200) {
         return MatchModel.fromJson(response.data);
       }
-      throw Exception('Failed to create match');
+      throw Exception('Error al crear la partida');
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['error'] ?? 'Error de conexión al servidor');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 
@@ -50,9 +58,11 @@ class MatchmakingRepository {
       if (response.statusCode == 200) {
         return MatchModel.fromJson(response.data);
       }
-      throw Exception('Failed to join match');
+      throw Exception('Error al unirse a la partida');
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['error'] ?? 'Error de conexión al servidor');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 }

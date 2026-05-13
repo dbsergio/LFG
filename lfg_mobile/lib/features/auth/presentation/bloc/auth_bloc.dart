@@ -43,10 +43,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthLoading());
       try {
         final data = await repository.login(event.email, event.password);
-        final user = UserModel.fromJson(data);
+        print(">>> [LOGIN] Datos recibidos: $data");
+        final user = UserModel.fromJson(data['user']);
         emit(Authenticated(user));
       } catch (e) {
-        emit(AuthError('Error al iniciar sesión: Credenciales inválidas'));
+        print(">>> [LOGIN] Error: $e");
+        emit(AuthError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 
@@ -54,10 +56,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthLoading());
       try {
         final data = await repository.signup(event.username, event.email, event.password);
-        final user = UserModel.fromJson(data);
+        print(">>> [SIGNUP] Datos recibidos: $data");
+        final user = UserModel.fromJson(data['user']);
         emit(Authenticated(user));
       } catch (e) {
-        emit(AuthError('Error al registrarse: El email ya podría estar en uso'));
+        print(">>> [SIGNUP] Error: $e");
+        emit(AuthError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 

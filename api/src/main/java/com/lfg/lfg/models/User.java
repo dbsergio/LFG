@@ -22,7 +22,7 @@ public class User {
     private String email;
     private String password;
     private String bio;
-    private double honor;
+    private Double honor;
     private List<String> personalityTags;
     private Map<String, String> socialAccounts; // Key: "Steam", "Discord", etc. Value: username
     private Map<String, String> gameRanks; // Key: "Valorant", Value: "Platinum III"
