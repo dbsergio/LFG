@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/matchmaking_bloc.dart';
 import '../../data/models/match_model.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 class MatchmakingPage extends StatelessWidget {
   const MatchmakingPage({super.key});
@@ -181,12 +182,15 @@ class _MatchCard extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   if (match.id != null) {
-                    context.read<MatchmakingBloc>().add(
-                          JoinMatchEvent(match.id!, 'user_456'), // TODO: Usar ID real
-                        );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('¡Te has unido a la partida!')),
-                    );
+                    final authState = context.read<AuthBloc>().state;
+                    if (authState is Authenticated) {
+                      context.read<MatchmakingBloc>().add(
+                            JoinMatchEvent(match.id!, authState.user.id),
+                          );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('¡Te has unido a la partida!')),
+                      );
+                    }
                   }
                 },
                 style: ElevatedButton.styleFrom(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/models/match_model.dart';
 import '../bloc/matchmaking_bloc.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 class CreateMatchPage extends StatefulWidget {
   const CreateMatchPage({super.key});
@@ -101,8 +102,11 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
     if (_formKey.currentState!.validate()) {
       final tags = _tagsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       
+      final authState = context.read<AuthBloc>().state;
+      if (authState is! Authenticated) return;
+
       final newMatch = MatchModel(
-        creatorId: 'user_123', // TODO: Usar ID real del usuario logueado
+        creatorId: authState.user.id,
         game: _selectedGame,
         description: _descriptionController.text,
         tags: tags,

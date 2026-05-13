@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
 
 class ChatRepository {
@@ -12,8 +13,10 @@ class ChatRepository {
         return List<Map<String, dynamic>>.from(response.data);
       }
       return [];
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['message'] ?? 'Error al cargar chats');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 
@@ -24,8 +27,10 @@ class ChatRepository {
         return List<Map<String, dynamic>>.from(response.data);
       }
       return [];
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['message'] ?? 'Error al cargar mensajes');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 
@@ -43,8 +48,10 @@ class ChatRepository {
         return response.data;
       }
       throw Exception('Error al enviar mensaje');
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['message'] ?? 'Fallo al enviar mensaje');
     } catch (e) {
-      rethrow;
+      throw Exception('Error inesperado: ${e.toString()}');
     }
   }
 }

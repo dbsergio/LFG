@@ -50,7 +50,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final rooms = await repository.getUserChats(event.userId);
         emit(ChatRoomsLoaded(rooms));
       } catch (e) {
-        emit(ChatError(e.toString()));
+        emit(ChatError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 
@@ -60,7 +60,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final messages = await repository.getMessages(event.roomId);
         emit(MessagesLoaded(messages));
       } catch (e) {
-        emit(ChatError(e.toString()));
+        emit(ChatError(e.toString().replaceAll('Exception: ', '')));
       }
     });
 
@@ -69,7 +69,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         await repository.sendMessage(event.roomId, event.senderId, event.content);
         add(FetchMessages(event.roomId)); // Refresh messages
       } catch (e) {
-        emit(ChatError(e.toString()));
+        emit(ChatError(e.toString().replaceAll('Exception: ', '')));
       }
     });
   }

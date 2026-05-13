@@ -86,8 +86,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Gamer Partner', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text('Online', style: TextStyle(fontSize: 12, color: AppColors.accent)),
+              Text('Chat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('En línea', style: TextStyle(fontSize: 12, color: AppColors.accent)),
             ],
           ),
         ],

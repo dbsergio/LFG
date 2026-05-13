@@ -60,9 +60,9 @@ class ChatListPage extends StatelessWidget {
                             radius: 25,
                             backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=${room['id']}'),
                           ),
-                          title: const Text(
-                            'Gamer Partner', // TODO: Get name from participants list
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                          title: Text(
+                            room['roomName'] ?? 'Gamer Partner',
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                           ),
                           subtitle: const Text(
                             'Toca para ver los mensajes',
@@ -147,7 +147,6 @@ class ChatListPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text('Gamer', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
               ],
             ),
           );
