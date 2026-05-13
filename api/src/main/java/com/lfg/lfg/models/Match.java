@@ -21,7 +21,11 @@ public class Match {
     private String game;
     private String description;
     private List<String> tags; // e.g., ["CHILL", "MIC ON", "PLATINUM"]
-    private int currentPlayers;
+    private List<String> participantIds; // List of user IDs in the match
     private int maxPlayers;
     private boolean active;
+
+    public int getCurrentPlayers() {
+        return participantIds != null ? participantIds.size() : 0;
+    }
 }

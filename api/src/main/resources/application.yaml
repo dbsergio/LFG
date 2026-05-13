@@ -3,7 +3,7 @@ spring:
     name: lfg
   data:
     mongodb:
-      uri: mongodb+srv://sanvitoro2000_db_user:1234567890@lfg.rvn0k3o.mongodb.net/LFG?retryWrites=true&w=majority&appName=LFG
+      uri: mongodb+srv://sanvitero2000_db_user:1234567890@lfg.rvn9k3o.mongodb.net/LFG?retryWrites=true&w=majority&appName=LFG
 
 server:
   port: 8080

@@ -1,14 +1,21 @@
 package com.lfg.lfg.services;
 
 import com.lfg.lfg.models.ChatRoom;
+import com.lfg.lfg.models.ChatRoomDTO;
 import com.lfg.lfg.models.Message;
+import com.lfg.lfg.models.Match;
+import com.lfg.lfg.models.User;
 import com.lfg.lfg.repositories.ChatRoomRepository;
+import com.lfg.lfg.repositories.MatchRepository;
 import com.lfg.lfg.repositories.MessageRepository;
+import com.lfg.lfg.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -16,13 +23,45 @@ public class ChatService {
 
     private final ChatRoomRepository chatRoomRepository;
     private final MessageRepository messageRepository;
+    private final UserRepository userRepository;
+    private final MatchRepository matchRepository;
 
     public ChatRoom createChatRoom(ChatRoom chatRoom) {
         return chatRoomRepository.save(chatRoom);
     }
 
-    public List<ChatRoom> getUserChats(String userId) {
-        return chatRoomRepository.findByParticipantsContaining(userId);
+    public List<ChatRoomDTO> getUserChats(String userId) {
+        List<ChatRoom> rooms = chatRoomRepository.findByParticipantsContaining(userId);
+        
+        return rooms.stream().map(room -> {
+            // Get participant usernames
+            List<User> users = userRepository.findByIdIn(room.getParticipants());
+            Map<String, String> names = users.stream()
+                    .collect(Collectors.toMap(User::getId, User::getUsername));
+            
+            // Determine Room Name
+            String roomName = "Chat de Juego";
+            if (room.getMatchId() != null) {
+                roomName = matchRepository.findById(room.getMatchId())
+                        .map(Match::getGame)
+                        .orElse("Partida LFG");
+            } else {
+                // If private chat, name is the other person's name
+                roomName = names.entrySet().stream()
+                        .filter(e -> !e.getKey().equals(userId))
+                        .map(Map.Entry::getValue)
+                        .findFirst()
+                        .orElse("Gamer Partner");
+            }
+
+            return ChatRoomDTO.builder()
+                    .id(room.getId())
+                    .roomName(roomName)
+                    .participants(room.getParticipants())
+                    .participantNames(names)
+                    .matchId(room.getMatchId())
+                    .build();
+        }).collect(Collectors.toList());
     }
 
     public Message sendMessage(Message message) {

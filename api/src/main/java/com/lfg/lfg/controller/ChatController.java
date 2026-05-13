@@ -1,6 +1,7 @@
 package com.lfg.lfg.controller;
 
 import com.lfg.lfg.models.ChatRoom;
+import com.lfg.lfg.models.ChatRoomDTO;
 import com.lfg.lfg.models.Message;
 import com.lfg.lfg.services.ChatService;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,7 @@ public class ChatController {
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ChatRoom>> getUserChats(@PathVariable String userId) {
+    public ResponseEntity<List<ChatRoomDTO>> getUserChats(@PathVariable String userId) {
         return ResponseEntity.ok(chatService.getUserChats(userId));
     }
 
