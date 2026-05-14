@@ -70,4 +70,18 @@ public class MatchService {
     public void deleteMatch(String id) {
         matchRepository.deleteById(id);
     }
+
+    public List<Match> getMatchHistory(String userId) {
+        List<Match> history = matchRepository.findByParticipantIdsContaining(userId);
+        System.out.println(">>> [HISTORY] Buscando para " + userId + " - Encontrados: " + history.size());
+        return history;
+    }
+
+    public Match finishMatch(String id) {
+        return matchRepository.findById(id).map(match -> {
+            match.setStatus("FINISHED");
+            match.setActive(false);
+            return matchRepository.save(match);
+        }).orElseThrow(() -> new RuntimeException("Match not found"));
+    }
 }

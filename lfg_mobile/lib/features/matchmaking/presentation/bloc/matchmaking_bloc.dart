@@ -21,6 +21,16 @@ class JoinMatchEvent extends MatchmakingEvent {
   JoinMatchEvent(this.matchId, this.userId);
 }
 
+class FinishMatchEvent extends MatchmakingEvent {
+  final String matchId;
+  FinishMatchEvent(this.matchId);
+}
+
+class DeleteMatchEvent extends MatchmakingEvent {
+  final String matchId;
+  DeleteMatchEvent(this.matchId);
+}
+
 // --- States ---
 abstract class MatchmakingState {}
 
@@ -63,6 +73,24 @@ class MatchmakingBloc extends Bloc<MatchmakingEvent, MatchmakingState> {
       try {
         await repository.joinMatch(event.matchId, event.userId);
         add(FetchMatchesEvent()); // Refresh list to show updated player count
+      } catch (e) {
+        emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
+      }
+    });
+
+    on<FinishMatchEvent>((event, emit) async {
+      try {
+        await repository.finishMatch(event.matchId);
+        add(FetchMatchesEvent()); // Refresh list
+      } catch (e) {
+        emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
+      }
+    });
+
+    on<DeleteMatchEvent>((event, emit) async {
+      try {
+        await repository.deleteMatch(event.matchId);
+        add(FetchMatchesEvent()); // Refresh list
       } catch (e) {
         emit(MatchmakingError(e.toString().replaceAll('Exception: ', '')));
       }

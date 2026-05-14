@@ -179,27 +179,98 @@ class _MatchCard extends StatelessWidget {
                 spacing: 8,
                 children: match.tags.take(2).map((tag) => _Tag(label: tag, color: AppColors.secondary)).toList(),
               ),
-              ElevatedButton(
-                onPressed: () {
-                  if (match.id != null) {
-                    final authState = context.read<AuthBloc>().state;
-                    if (authState is Authenticated) {
-                      context.read<MatchmakingBloc>().add(
-                            JoinMatchEvent(match.id!, authState.user.id),
-                          );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('¡Te has unido a la partida!')),
-                      );
-                    }
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  minimumSize: Size.zero,
-                ),
-                child: const Text('UNIRSE'),
-              ),
+              _buildActionButtons(context),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! Authenticated) return const SizedBox();
+
+    final isCreator = match.creatorId == authState.user.id;
+    final isJoined = match.participantIds.contains(authState.user.id);
+
+    if (isCreator) {
+      return Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            onPressed: () => _showDeleteDialog(context),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: () {
+              // Navigar al chat si ya existe o a la lista de chats
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Ve a la pestaña de Chats para gestionar tu partida')),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary.withOpacity(0.2),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            child: const Text('TU CHAT', style: TextStyle(color: AppColors.primary)),
+          ),
+        ],
+      );
+    }
+
+    if (isJoined) {
+      return ElevatedButton(
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Ya eres parte de este equipo. ¡Ve al chat!')),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white10,
+        ),
+        child: const Text('UNIDO', style: TextStyle(color: Colors.white38)),
+      );
+    }
+
+    return ElevatedButton(
+      onPressed: () {
+        if (match.id != null) {
+          context.read<MatchmakingBloc>().add(
+            JoinMatchEvent(match.id!, authState.user.id),
+          );
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('¡Te has unido a la partida!')),
+          );
+        }
+      },
+      child: const Text('UNIRSE'),
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('¿Borrar partida?', style: TextStyle(color: Colors.white)),
+        content: const Text('Esta acción eliminará la partida y el chat asociado permanentemente.',
+          style: TextStyle(color: AppColors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CANCELAR', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () {
+              context.read<MatchmakingBloc>().add(DeleteMatchEvent(match.id!));
+              Navigator.pop(dialogContext);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Partida eliminada correctamente')),
+              );
+            },
+            child: const Text('BORRAR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

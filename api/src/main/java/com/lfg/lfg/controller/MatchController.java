@@ -11,6 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/matches")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class MatchController {
 
     private final MatchService matchService;
@@ -37,5 +38,15 @@ public class MatchController {
     public ResponseEntity<Void> deleteMatch(@PathVariable String id) {
         matchService.deleteMatch(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Match>> getUserHistory(@PathVariable String userId) {
+        return ResponseEntity.ok(matchService.getMatchHistory(userId));
+    }
+
+    @PutMapping("/{id}/finish")
+    public ResponseEntity<Match> finishMatch(@PathVariable String id) {
+        return ResponseEntity.ok(matchService.finishMatch(id));
     }
 }

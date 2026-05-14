@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,12 +40,17 @@ public class ChatService {
             Map<String, String> names = users.stream()
                     .collect(Collectors.toMap(User::getId, User::getUsername));
             
-            // Determine Room Name
+            String matchCreatorId = null;
             String roomName = "Chat de Juego";
+
             if (room.getMatchId() != null) {
-                roomName = matchRepository.findById(room.getMatchId())
-                        .map(Match::getGame)
-                        .orElse("Partida LFG");
+                Optional<Match> match = matchRepository.findById(room.getMatchId());
+                if (match.isPresent()) {
+                    roomName = match.get().getGame();
+                    matchCreatorId = match.get().getCreatorId();
+                } else {
+                    roomName = "Partida LFG";
+                }
             } else {
                 // If private chat, name is the other person's name
                 roomName = names.entrySet().stream()
@@ -54,13 +60,15 @@ public class ChatService {
                         .orElse("Gamer Partner");
             }
 
-            return ChatRoomDTO.builder()
+            ChatRoomDTO dto = ChatRoomDTO.builder()
                     .id(room.getId())
                     .roomName(roomName)
                     .participants(room.getParticipants())
                     .participantNames(names)
                     .matchId(room.getMatchId())
+                    .matchCreatorId(matchCreatorId)
                     .build();
+            return dto;
         }).collect(Collectors.toList());
     }
 

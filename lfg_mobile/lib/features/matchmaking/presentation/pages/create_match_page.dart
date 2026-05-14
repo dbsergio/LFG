@@ -110,7 +110,7 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
         game: _selectedGame,
         description: _descriptionController.text,
         tags: tags,
-        currentPlayers: 1,
+        participantIds: [authState.user.id],
         maxPlayers: _maxPlayers,
         active: true,
       );

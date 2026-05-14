@@ -101,4 +101,42 @@ public class UsuarioController {
         }
         return ResponseEntity.status(401).body(Map.of("error", "Refresh token inválido"));
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getMe(@RequestHeader("Authorization") String token) {
+        if (token != null && token.startsWith("Bearer ")) {
+            String jwt = token.substring(7);
+            String email = jwtUtil.extractUsername(jwt);
+            return userService.findByEmail(email)
+                .map(user -> {
+                    user.setPassword(null);
+                    return ResponseEntity.ok(user);
+                })
+                .orElse(ResponseEntity.notFound().build());
+        }
+        return ResponseEntity.status(401).build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProfile(@PathVariable String id, @RequestBody User updatedUser) {
+        try {
+            User user = userService.updateProfile(id, updatedUser);
+            user.setPassword(null);
+            return ResponseEntity.ok(user);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/voto")
+    public ResponseEntity<?> voteUser(@PathVariable String id, @RequestBody Map<String, Double> payload) {
+        try {
+            double value = payload.getOrDefault("value", 0.0);
+            User user = userService.voteUser(id, value);
+            user.setPassword(null);
+            return ResponseEntity.ok(user);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 }

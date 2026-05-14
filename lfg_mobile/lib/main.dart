@@ -9,6 +9,8 @@ import 'features/chat/data/repositories/chat_repository.dart';
 import 'features/chat/presentation/bloc/chat_bloc.dart';
 import 'features/matchmaking/data/repositories/matchmaking_repository.dart';
 import 'features/matchmaking/presentation/bloc/matchmaking_bloc.dart';
+import 'features/profile/data/repositories/profile_repository.dart';
+import 'features/profile/presentation/bloc/profile_bloc.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +19,7 @@ void main() {
   final matchmakingRepository = MatchmakingRepository(apiClient);
   final authRepository = AuthRepository(apiClient);
   final chatRepository = ChatRepository(apiClient);
+  final profileRepository = ProfileRepository(apiClient);
 
   runApp(
     MultiRepositoryProvider(
@@ -24,6 +27,7 @@ void main() {
         RepositoryProvider.value(value: matchmakingRepository),
         RepositoryProvider.value(value: authRepository),
         RepositoryProvider.value(value: chatRepository),
+        RepositoryProvider.value(value: profileRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -35,6 +39,12 @@ void main() {
           ),
           BlocProvider(
             create: (context) => ChatBloc(chatRepository),
+          ),
+          BlocProvider(
+            create: (context) => ProfileBloc(
+              repository: profileRepository,
+              authBloc: context.read<AuthBloc>(),
+            ),
           ),
         ],
         child: const LFGApp(),

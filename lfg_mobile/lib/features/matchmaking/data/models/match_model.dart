@@ -4,9 +4,11 @@ class MatchModel {
   final String game;
   final String description;
   final List<String> tags;
-  final int currentPlayers;
+  final List<String> participantIds;
   final int maxPlayers;
   final bool active;
+  final String status;
+  final List<String> votedBy;
 
   MatchModel({
     this.id,
@@ -14,9 +16,11 @@ class MatchModel {
     required this.game,
     required this.description,
     required this.tags,
-    required this.currentPlayers,
+    required this.participantIds,
     required this.maxPlayers,
     required this.active,
+    this.status = 'OPEN',
+    this.votedBy = const [],
   });
 
   factory MatchModel.fromJson(Map<String, dynamic> json) {
@@ -26,9 +30,11 @@ class MatchModel {
       game: json['game'] ?? '',
       description: json['description'] ?? '',
       tags: List<String>.from(json['tags'] ?? []),
-      currentPlayers: json['currentPlayers'] ?? 0,
+      participantIds: List<String>.from(json['participantIds'] ?? []),
       maxPlayers: json['maxPlayers'] ?? 0,
       active: json['active'] ?? false,
+      status: json['status'] ?? 'OPEN',
+      votedBy: List<String>.from(json['votedBy'] ?? []),
     );
   }
 
@@ -39,9 +45,13 @@ class MatchModel {
       'game': game,
       'description': description,
       'tags': tags,
-      'currentPlayers': currentPlayers,
+      'participantIds': participantIds,
       'maxPlayers': maxPlayers,
       'active': active,
+      'status': status,
+      'votedBy': votedBy,
     };
   }
+
+  int get currentPlayers => participantIds.length;
 }

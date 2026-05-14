@@ -4,6 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/data/models/user_model.dart';
+import '../../../matchmaking/data/models/match_model.dart';
+import 'edit_profile_page.dart';
+import 'match_history_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -17,7 +21,7 @@ class ProfilePage extends StatelessWidget {
           return Scaffold(
             body: CustomScrollView(
               slivers: [
-                _buildAppBar(context, user.username, user.bio),
+                _buildAppBar(context, user),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
@@ -45,7 +49,9 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, String username, String bio) {
+  Widget _buildAppBar(BuildContext context, UserModel user) {
+    String username = user.username;
+    String bio = user.bio;
     return SliverAppBar(
       expandedHeight: 300,
       pinned: true,
@@ -60,15 +66,34 @@ class ProfilePage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 40),
-                FadeInDown(
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: CircleAvatar(
-                      radius: 50,
-                      backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$username'),
+                Stack(
+                  children: [
+                    FadeInDown(
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        child: CircleAvatar(
+                          radius: 50,
+                          backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$username'),
+                        ),
+                      ),
                     ),
-                  ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => EditProfilePage(user: user)),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+                          child: const Icon(Icons.edit, color: Colors.white, size: 16),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 FadeInUp(
@@ -95,14 +120,25 @@ class ProfilePage extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.primary.withOpacity(0.2)),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+        child: Column(
           children: [
-            _buildStatItem('Honor', honor.toString(), Icons.star, Colors.amber),
-            _buildStatSeparator(),
-            _buildStatItem('Partidas', '0', Icons.gamepad_outlined, AppColors.primary),
-            _buildStatSeparator(),
-            _buildStatItem('Votos +', '0', Icons.thumb_up_alt_outlined, AppColors.accent),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildStatItem('Honor', honor.toString(), Icons.star, Colors.amber),
+                _buildStatSeparator(),
+                _buildStatItem('Partidas', '0', Icons.gamepad_outlined, AppColors.primary),
+                _buildStatSeparator(),
+                _buildStatItem('Votos +', '0', Icons.thumb_up_alt_outlined, AppColors.accent),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Divider(color: Colors.white10),
+            TextButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MatchHistoryPage())),
+              icon: const Icon(Icons.history, color: AppColors.accent, size: 18),
+              label: const Text('Ver Historial de Partidas', style: TextStyle(color: AppColors.accent)),
+            ),
           ],
         ),
       ),

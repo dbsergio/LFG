@@ -16,6 +16,8 @@ public class ChatRoomDTO {
     private String id;
     private String roomName;
     private List<String> participants;
-    private Map<String, String> participantNames; // ID -> Username
+    private Map<String, String> participantNames; 
+    
     private String matchId;
+    private String matchCreatorId;
 }

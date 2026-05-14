@@ -36,4 +36,12 @@ public class UserService {
             return userRepository.save(user);
         }).orElseThrow(() -> new RuntimeException("User not found"));
     }
+
+    public User voteUser(String id, double value) {
+        return userRepository.findById(id).map(user -> {
+            double currentHonor = user.getHonor() != null ? user.getHonor() : 5.0;
+            user.setHonor(currentHonor + value);
+            return userRepository.save(user);
+        }).orElseThrow(() -> new RuntimeException("User not found"));
+    }
 }

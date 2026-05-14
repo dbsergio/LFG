@@ -31,4 +31,39 @@ class UserModel {
       gameRanks: Map<String, String>.from(json['gameRanks'] ?? {}),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'username': username,
+      'email': email,
+      'bio': bio,
+      'honor': honor,
+      'personalityTags': personalityTags,
+      'socialAccounts': socialAccounts,
+      'gameRanks': gameRanks,
+    };
+  }
+
+  UserModel copyWith({
+    String? id,
+    String? username,
+    String? email,
+    String? bio,
+    double? honor,
+    List<String>? personalityTags,
+    Map<String, String>? socialAccounts,
+    Map<String, String>? gameRanks,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      email: email ?? this.email,
+      bio: bio ?? this.bio,
+      honor: honor ?? this.honor,
+      personalityTags: personalityTags ?? this.personalityTags,
+      socialAccounts: socialAccounts ?? this.socialAccounts,
+      gameRanks: gameRanks ?? this.gameRanks,
+    );
+  }
 }

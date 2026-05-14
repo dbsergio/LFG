@@ -24,6 +24,8 @@ public class Match {
     private List<String> participantIds; // List of user IDs in the match
     private int maxPlayers;
     private boolean active;
+    private String status = "OPEN"; // OPEN, FINISHED
+    private List<String> votedBy; // IDs of users who have already voted in this match
 
     public int getCurrentPlayers() {
         return participantIds != null ? participantIds.size() : 0;

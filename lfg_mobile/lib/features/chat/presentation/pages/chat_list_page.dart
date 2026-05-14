@@ -52,7 +52,11 @@ class ChatListPage extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => ChatDetailPage(roomId: room['id']),
+                                builder: (context) => ChatDetailPage(
+                                  roomId: room['id'],
+                                  matchId: room['matchId'],
+                                  matchCreatorId: room['matchCreatorId'],
+                                ),
                               ),
                             );
                           },

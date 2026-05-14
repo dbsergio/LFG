@@ -65,4 +65,24 @@ class MatchmakingRepository {
       throw Exception('Error inesperado: ${e.toString()}');
     }
   }
+
+  Future<MatchModel> finishMatch(String matchId) async {
+    try {
+      final response = await apiClient.dio.put('/matches/$matchId/finish');
+      if (response.statusCode == 200) {
+        return MatchModel.fromJson(response.data);
+      }
+      throw Exception('Error al finalizar la partida');
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['error'] ?? 'Error de conexión');
+    }
+  }
+
+  Future<void> deleteMatch(String matchId) async {
+    try {
+      await apiClient.dio.delete('/matches/$matchId');
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['error'] ?? 'Error al borrar la partida');
+    }
+  }
 }

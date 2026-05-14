@@ -20,6 +20,11 @@ class SignupRequested extends AuthEvent {
 
 class LogoutRequested extends AuthEvent {}
 
+class UpdateAuthUser extends AuthEvent {
+  final UserModel user;
+  UpdateAuthUser(this.user);
+}
+
 // --- States ---
 abstract class AuthState {}
 
@@ -67,6 +72,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     on<LogoutRequested>((event, emit) {
       emit(Unauthenticated());
+    });
+
+    on<UpdateAuthUser>((event, emit) {
+      emit(Authenticated(event.user));
     });
   }
 }

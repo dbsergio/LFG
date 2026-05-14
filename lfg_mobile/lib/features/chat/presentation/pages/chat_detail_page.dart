@@ -3,11 +3,20 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../matchmaking/presentation/bloc/matchmaking_bloc.dart';
 import '../bloc/chat_bloc.dart';
 
 class ChatDetailPage extends StatefulWidget {
   final String roomId;
-  const ChatDetailPage({super.key, required this.roomId});
+  final String? matchId;
+  final String? matchCreatorId;
+
+  const ChatDetailPage({
+    super.key, 
+    required this.roomId,
+    this.matchId,
+    this.matchCreatorId,
+  });
 
   @override
   State<ChatDetailPage> createState() => _ChatDetailPageState();
@@ -89,6 +98,56 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
               Text('Chat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               Text('En línea', style: TextStyle(fontSize: 12, color: AppColors.accent)),
             ],
+          ),
+        ],
+      ),
+      actions: [
+        _buildFinishButton(context),
+      ],
+    );
+  }
+
+  Widget _buildFinishButton(BuildContext context) {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated && 
+        widget.matchCreatorId == authState.user.id && 
+        widget.matchId != null) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 8.0),
+        child: TextButton(
+          onPressed: () => _showFinishDialog(context),
+          child: const Text('FINALIZAR', 
+            style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold, fontSize: 12)),
+        ),
+      );
+    }
+    return const SizedBox();
+  }
+
+  void _showFinishDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('¿Finalizar partida?', style: TextStyle(color: Colors.white)),
+        content: const Text('Esto cerrará el chat y permitirá que todos se voten en el historial.',
+          style: TextStyle(color: AppColors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CANCELAR', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent),
+            onPressed: () {
+              context.read<MatchmakingBloc>().add(FinishMatchEvent(widget.matchId!));
+              Navigator.pop(dialogContext); // Close dialog
+              Navigator.pop(context); // Close chat
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Partida finalizada. ¡Revisa tu historial para votar!'))
+              );
+            },
+            child: const Text('FINALIZAR', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
