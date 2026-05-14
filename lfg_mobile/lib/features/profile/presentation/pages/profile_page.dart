@@ -28,7 +28,7 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildReputationSection(context, user.honor),
+                        _buildReputationSection(context, user),
                         const SizedBox(height: 32),
                         _buildTagsSection(context, user.personalityTags),
                         const SizedBox(height: 32),
@@ -55,7 +55,14 @@ class ProfilePage extends StatelessWidget {
     return SliverAppBar(
       expandedHeight: 300,
       pinned: true,
+      automaticallyImplyLeading: false,
       backgroundColor: AppColors.background,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.logout, color: Colors.white70),
+          onPressed: () => _showLogoutDialog(context),
+        ),
+      ],
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
@@ -111,7 +118,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildReputationSection(BuildContext context, double honor) {
+  Widget _buildReputationSection(BuildContext context, UserModel user) {
+    final honor = user.honor;
     return FadeInLeft(
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -127,9 +135,9 @@ class ProfilePage extends StatelessWidget {
               children: [
                 _buildStatItem('Honor', honor.toString(), Icons.star, Colors.amber),
                 _buildStatSeparator(),
-                _buildStatItem('Partidas', '0', Icons.gamepad_outlined, AppColors.primary),
+                _buildStatItem('Partidas', user.matchesPlayed.toString(), Icons.gamepad_outlined, AppColors.primary),
                 _buildStatSeparator(),
-                _buildStatItem('Votos +', '0', Icons.thumb_up_alt_outlined, AppColors.accent),
+                _buildStatItem('Votos +', user.positiveVotes.toString(), Icons.thumb_up_alt_outlined, AppColors.accent),
               ],
             ),
             const SizedBox(height: 16),
@@ -255,6 +263,32 @@ class ProfilePage extends StatelessWidget {
           ),
         )),
       ],
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('¿Cerrar sesión?', style: TextStyle(color: Colors.white)),
+        content: const Text('¿Estás seguro de que quieres salir de LFG?',
+          style: TextStyle(color: AppColors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CANCELAR', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<AuthBloc>().add(LogoutRequested());
+            },
+            child: const Text('SALIR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 }

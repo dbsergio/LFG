@@ -8,12 +8,14 @@ import '../bloc/chat_bloc.dart';
 
 class ChatDetailPage extends StatefulWidget {
   final String roomId;
+  final String roomName;
   final String? matchId;
   final String? matchCreatorId;
 
   const ChatDetailPage({
     super.key, 
     required this.roomId,
+    required this.roomName,
     this.matchId,
     this.matchCreatorId,
   });
@@ -85,19 +87,23 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         icon: const Icon(Icons.arrow_back_ios_new, size: 20),
         onPressed: () => Navigator.pop(context),
       ),
-      title: const Row(
+      title: Row(
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=chat1'),
+            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=${widget.roomId}'),
           ),
-          SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Chat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text('En línea', style: TextStyle(fontSize: 12, color: AppColors.accent)),
-            ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.roomName, 
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text('Chat de Partida', style: TextStyle(fontSize: 11, color: AppColors.accent)),
+              ],
+            ),
           ),
         ],
       ),

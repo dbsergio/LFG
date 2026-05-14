@@ -11,6 +11,7 @@ import 'features/matchmaking/data/repositories/matchmaking_repository.dart';
 import 'features/matchmaking/presentation/bloc/matchmaking_bloc.dart';
 import 'features/profile/data/repositories/profile_repository.dart';
 import 'features/profile/presentation/bloc/profile_bloc.dart';
+import 'features/matchmaking/presentation/pages/main_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +33,7 @@ void main() {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) => AuthBloc(authRepository),
+            create: (context) => AuthBloc(authRepository)..add(AppStarted()),
           ),
           BlocProvider(
             create: (context) => MatchmakingBloc(matchmakingRepository)..add(FetchMatchesEvent()),
@@ -62,7 +63,14 @@ class LFGApp extends StatelessWidget {
       title: 'LFG Match',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: const WelcomePage(),
+      home: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          if (state is Authenticated) {
+            return const MainScreen();
+          }
+          return const WelcomePage();
+        },
+      ),
     );
   }
 }

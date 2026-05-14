@@ -8,8 +8,15 @@ import '../bloc/matchmaking_bloc.dart';
 import '../../data/models/match_model.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
-class MatchmakingPage extends StatelessWidget {
+class MatchmakingPage extends StatefulWidget {
   const MatchmakingPage({super.key});
+
+  @override
+  State<MatchmakingPage> createState() => _MatchmakingPageState();
+}
+
+class _MatchmakingPageState extends State<MatchmakingPage> {
+  String _selectedCategory = 'Todo';
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +38,7 @@ class MatchmakingPage extends StatelessWidget {
                 }
                 return RefreshIndicator(
                   onRefresh: () async {
-                    context.read<MatchmakingBloc>().add(FetchMatchesEvent());
+                    context.read<MatchmakingBloc>().add(FetchMatchesEvent(game: _selectedCategory == 'Todo' ? null : _selectedCategory));
                   },
                   child: ListView.builder(
                     padding: const EdgeInsets.all(24),
@@ -76,7 +83,7 @@ class MatchmakingPage extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white),
-            onPressed: () => context.read<MatchmakingBloc>().add(FetchMatchesEvent()),
+            onPressed: () => context.read<MatchmakingBloc>().add(FetchMatchesEvent(game: _selectedCategory == 'Todo' ? null : _selectedCategory)),
           ),
         ],
       ),
@@ -92,8 +99,12 @@ class MatchmakingPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: games.length,
         itemBuilder: (context, index) {
+          final isSelected = _selectedCategory == games[index];
           return InkWell(
             onTap: () {
+              setState(() {
+                _selectedCategory = games[index];
+              });
               final game = games[index] == 'Todo' ? null : games[index];
               context.read<MatchmakingBloc>().add(FetchMatchesEvent(game: game));
             },
@@ -101,14 +112,15 @@ class MatchmakingPage extends StatelessWidget {
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
-                color: index == 0 ? AppColors.primary : AppColors.surface,
+                color: isSelected ? AppColors.primary : AppColors.surface,
                 borderRadius: BorderRadius.circular(25),
+                border: isSelected ? null : Border.all(color: Colors.white.withOpacity(0.1)),
               ),
               child: Center(
                 child: Text(
                   games[index],
                   style: TextStyle(
-                    color: index == 0 ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

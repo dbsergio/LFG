@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/models/user_model.dart';
 import '../bloc/profile_bloc.dart';
@@ -16,14 +17,30 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   late TextEditingController _bioController;
   late List<String> _tags;
-  late Map<String, String> _socialAccounts;
+  late Map<String, TextEditingController> _socialControllers;
 
   @override
   void initState() {
     super.initState();
     _bioController = TextEditingController(text: widget.user.bio);
     _tags = List<String>.from(widget.user.personalityTags);
-    _socialAccounts = Map<String, String>.from(widget.user.socialAccounts);
+    
+    // Inicializar controladores para redes sociales
+    _socialControllers = {
+      'Discord': TextEditingController(text: widget.user.socialAccounts['Discord'] ?? ''),
+      'Steam': TextEditingController(text: widget.user.socialAccounts['Steam'] ?? ''),
+      'PSN': TextEditingController(text: widget.user.socialAccounts['PSN'] ?? ''),
+      'Xbox': TextEditingController(text: widget.user.socialAccounts['Xbox'] ?? ''),
+    };
+  }
+
+  @override
+  void dispose() {
+    _bioController.dispose();
+    for (var controller in _socialControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -92,9 +109,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
               const SizedBox(height: 32),
               _buildSectionTitle('Redes Sociales'),
               const SizedBox(height: 12),
-              _buildSocialInput('Discord', Icons.discord),
+              _buildSocialInput('Discord', FontAwesomeIcons.discord, const Color(0xFF5865F2)),
               const SizedBox(height: 12),
-              _buildSocialInput('Steam', Icons.games),
+              _buildSocialInput('Steam', FontAwesomeIcons.steam, const Color(0xFF171a21)),
+              const SizedBox(height: 12),
+              _buildSocialInput('PSN', FontAwesomeIcons.playstation, const Color(0xFF003087)),
+              const SizedBox(height: 12),
+              _buildSocialInput('Xbox', FontAwesomeIcons.xbox, const Color(0xFF107C10)),
             ],
           ),
         ),
@@ -106,19 +127,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white));
   }
 
-  Widget _buildSocialInput(String platform, IconData icon) {
+  Widget _buildSocialInput(String platform, dynamic icon, Color color) {
     return TextField(
+      controller: _socialControllers[platform],
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         labelText: platform,
         labelStyle: const TextStyle(color: AppColors.textSecondary),
-        prefixIcon: Icon(icon, color: AppColors.primary),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Icon(icon, color: color, size: 20),
+        ),
         fillColor: AppColors.surface,
         filled: true,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       ),
-      onChanged: (value) => _socialAccounts[platform] = value,
-      controller: TextEditingController(text: _socialAccounts[platform]),
     );
   }
 
@@ -146,10 +169,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   void _saveProfile() {
+    final Map<String, String> socialAccounts = {};
+    _socialControllers.forEach((key, controller) {
+      if (controller.text.isNotEmpty) {
+        socialAccounts[key] = controller.text;
+      }
+    });
+
     final updatedUser = widget.user.copyWith(
       bio: _bioController.text,
       personalityTags: _tags,
-      socialAccounts: _socialAccounts,
+      socialAccounts: socialAccounts,
     );
     context.read<ProfileBloc>().add(UpdateProfileRequested(updatedUser));
   }

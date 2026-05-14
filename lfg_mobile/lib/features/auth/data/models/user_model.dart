@@ -4,6 +4,8 @@ class UserModel {
   final String email;
   final String bio;
   final double honor;
+  final int matchesPlayed;
+  final int positiveVotes;
   final List<String> personalityTags;
   final Map<String, String> socialAccounts;
   final Map<String, String> gameRanks;
@@ -14,6 +16,8 @@ class UserModel {
     required this.email,
     required this.bio,
     required this.honor,
+    required this.matchesPlayed,
+    required this.positiveVotes,
     required this.personalityTags,
     required this.socialAccounts,
     required this.gameRanks,
@@ -26,6 +30,8 @@ class UserModel {
       email: json['email'] ?? '',
       bio: json['bio'] ?? '',
       honor: (json['honor'] as num?)?.toDouble() ?? 5.0,
+      matchesPlayed: json['matchesPlayed'] ?? 0,
+      positiveVotes: json['positiveVotes'] ?? 0,
       personalityTags: List<String>.from(json['personalityTags'] ?? []),
       socialAccounts: Map<String, String>.from(json['socialAccounts'] ?? {}),
       gameRanks: Map<String, String>.from(json['gameRanks'] ?? {}),
@@ -39,6 +45,8 @@ class UserModel {
       'email': email,
       'bio': bio,
       'honor': honor,
+      'matchesPlayed': matchesPlayed,
+      'positiveVotes': positiveVotes,
       'personalityTags': personalityTags,
       'socialAccounts': socialAccounts,
       'gameRanks': gameRanks,
@@ -51,6 +59,8 @@ class UserModel {
     String? email,
     String? bio,
     double? honor,
+    int? matchesPlayed,
+    int? positiveVotes,
     List<String>? personalityTags,
     Map<String, String>? socialAccounts,
     Map<String, String>? gameRanks,
@@ -61,6 +71,8 @@ class UserModel {
       email: email ?? this.email,
       bio: bio ?? this.bio,
       honor: honor ?? this.honor,
+      matchesPlayed: matchesPlayed ?? this.matchesPlayed,
+      positiveVotes: positiveVotes ?? this.positiveVotes,
       personalityTags: personalityTags ?? this.personalityTags,
       socialAccounts: socialAccounts ?? this.socialAccounts,
       gameRanks: gameRanks ?? this.gameRanks,

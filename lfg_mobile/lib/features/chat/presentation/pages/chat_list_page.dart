@@ -11,7 +11,6 @@ class ChatListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Refresh chats when entering the page
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
       context.read<ChatBloc>().add(FetchUserChats(authState.user.id));
@@ -20,7 +19,6 @@ class ChatListPage extends StatelessWidget {
     return Column(
       children: [
         _buildHeader(context),
-        _buildActiveMatches(),
         Expanded(
           child: BlocBuilder<ChatBloc, ChatState>(
             builder: (context, state) {
@@ -54,6 +52,7 @@ class ChatListPage extends StatelessWidget {
                               MaterialPageRoute(
                                 builder: (context) => ChatDetailPage(
                                   roomId: room['id'],
+                                  roomName: room['roomName'] ?? 'Chat',
                                   matchId: room['matchId'],
                                   matchCreatorId: room['matchCreatorId'],
                                 ),
@@ -110,52 +109,5 @@ class ChatListPage extends StatelessWidget {
     );
   }
 
-  Widget _buildActiveMatches() {
-    return SizedBox(
-      height: 100,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: 3,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Column(
-              children: [
-                Stack(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: AppColors.primaryGradient,
-                      ),
-                      child: CircleAvatar(
-                        radius: 28,
-                        backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=match$index'),
-                      ),
-                    ),
-                    Positioned(
-                      right: 2,
-                      bottom: 2,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: AppColors.accent,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.background, width: 2),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-              ],
-            ),
-          );
-        },
-      ),
-    );
   }
-}
+

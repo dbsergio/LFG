@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../../../core/services/session_service.dart';
 
 // --- Events ---
 abstract class AuthEvent {}
@@ -25,6 +26,8 @@ class UpdateAuthUser extends AuthEvent {
   UpdateAuthUser(this.user);
 }
 
+class AppStarted extends AuthEvent {}
+
 // --- States ---
 abstract class AuthState {}
 
@@ -42,14 +45,25 @@ class AuthError extends AuthState {
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository repository;
+  final SessionService sessionService = SessionService();
 
   AuthBloc(this.repository) : super(AuthInitial()) {
+    on<AppStarted>((event, emit) async {
+      final user = await sessionService.getUser();
+      if (user != null) {
+        emit(Authenticated(user));
+      } else {
+        emit(Unauthenticated());
+      }
+    });
+
     on<LoginRequested>((event, emit) async {
       emit(AuthLoading());
       try {
         final data = await repository.login(event.email, event.password);
         print(">>> [LOGIN] Datos recibidos: $data");
         final user = UserModel.fromJson(data['user']);
+        await sessionService.saveUser(user);
         emit(Authenticated(user));
       } catch (e) {
         print(">>> [LOGIN] Error: $e");
@@ -63,6 +77,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final data = await repository.signup(event.username, event.email, event.password);
         print(">>> [SIGNUP] Datos recibidos: $data");
         final user = UserModel.fromJson(data['user']);
+        await sessionService.saveUser(user);
         emit(Authenticated(user));
       } catch (e) {
         print(">>> [SIGNUP] Error: $e");
@@ -70,7 +85,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     });
 
-    on<LogoutRequested>((event, emit) {
+    on<LogoutRequested>((event, emit) async {
+      await sessionService.clearSession();
       emit(Unauthenticated());
     });
 
